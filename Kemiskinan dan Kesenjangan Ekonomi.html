@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analisis Kemiskinan & Kesenjangan Sosial</title>
+    <!-- Menghubungkan ke Font Awesome untuk ikon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Menghubungkan ke Chart.js untuk grafik -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* ----------------------------------- */
+        /* PENGATURAN DASAR & GAYA GLOBAL      */
+        /* ----------------------------------- */
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 80px; /* Jarak agar judul section tidak tertutup nav */
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.7;
+            margin: 0;
+            background-color: #eaf0f6; /* Latar belakang lebih berwarna */
+            color: #333;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+            padding: 20px;
+        }
+
+        /* ----------------------------------- */
+        /* GAYA CSS (STYLING)                  */
+        /* ----------------------------------- */
+
+        /* Navigasi Utama */
+        .main-nav {
+            background-color: #2c3e50; /* Warna navigasi lebih gelap */
+            padding: 1rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .main-nav ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .main-nav a {
+            text-decoration: none;
+            color: #ffffff; /* Teks link menjadi putih */
+            font-weight: bold;
+            padding: 5px 10px;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+        }
+
+        .main-nav a:hover, .main-nav a.active {
+            background-color: #0056b3;
+            color: #fff;
+        }
+
+        /* Konten Utama & Section */
+        section {
+            padding: 60px 20px;
+        }
+        
+        #hero, #definisi, #penyebab, #dampak {
+             border-bottom: 1px solid #d4dae0;
+        }
+
+        h1, h2 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 40px;
+            /* Animasi untuk Judul */
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        h2 {
+            font-size: 2.5rem;
+        }
+        
+        .section-subtitle {
+            text-align: center;
+            max-width: 700px;
+            margin: -30px auto 40px auto;
+            color: #555;
+        }
+
+        /* Hero Section (Judul Utama) */
+        #hero {
+            background: linear-gradient(rgba(44, 62, 80, 0.7), rgba(44, 62, 80, 0.7)), url('https://images.unsplash.com/photo-1532629345422-7515f3d16bb6?q=80&w=2070&auto=format&fit=crop') no-repeat center center/cover;
+            color: white;
+            height: 70vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 0 20px;
+        }
+
+        #hero h1 {
+            font-size: 3.5rem;
+            color: white;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 8px rgba(0,0,0,0.5);
+            opacity: 1; /* <-- TAMBAHKAN INI untuk membuatnya terlihat */
+            transform: none; /* <-- TAMBAHKAN INI untuk reset animasi */
+        }
+
+        .hero-btn {
+            margin-top: 20px;
+            padding: 12px 25px;
+            background-color: #007bff;
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+            border-radius: 50px;
+            transition: background-color 0.3s ease, transform 0.3s ease;
+        }
+        .hero-btn:hover {
+            background-color: #0056b3;
+            transform: translateY(-3px);
+        }
+
+
+        /* Kartu (Card) */
+        .card-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 25px;
+            justify-content: center;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            padding: 25px;
+            flex-basis: 300px;
+            flex-grow: 1;
+            display: flex;
+            align-items: flex-start;
+            gap: 20px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+        }
+
+        .card i {
+            font-size: 2.5rem;
+            color: #007bff;
+            margin-top: 5px;
+            width: 40px;
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+        
+        .card:hover i {
+            transform: scale(1.2) rotate(-10deg);
+        }
+
+        .card-content h3, .stat-item h3 {
+            margin-top: 0;
+            color: #0056b3;
+        }
+
+        .card.visible, h2.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Blockquote & Definisi */
+        blockquote {
+            background-color: #fffbe6; 
+            border-left: 5px solid #ffc107; 
+            margin: 40px 0;
+            padding: 20px 30px;
+            border-radius: 0 8px 8px 0;
+            font-style: italic;
+            color: #5c533a; 
+            transition: box-shadow 0.3s ease;
+        }
+        blockquote:hover {
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        blockquote p {
+            margin: 0;
+        }
+
+        blockquote footer {
+            text-align: right;
+            margin-top: 10px;
+            font-style: normal;
+            font-weight: bold;
+        }
+
+        /* Accordion */
+        .accordion-title {
+            background-color: #ffffff;
+            color: #444;
+            cursor: pointer;
+            padding: 18px;
+            width: 100%;
+            border: none;
+            text-align: left;
+            outline: none;
+            font-size: 1.1rem;
+            font-weight: bold;
+            transition: background-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
+            border-radius: 5px;
+            margin-top: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .accordion-title i {
+            margin-right: 15px;
+            font-size: 1.2rem;
+            color: #007bff;
+            width: 25px;
+            text-align: center;
+        }
+
+        .accordion-title:hover, .accordion-title.active {
+            background-color: #f8f9fa;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        .accordion-title::after {
+            content: '\f078'; /* Ikon panah bawah dari Font Awesome */
+            font-family: "Font Awesome 6 Free";
+            font-weight: 900;
+            transition: transform 0.3s ease;
+        }
+
+        .accordion-title.active::after {
+            transform: rotate(-180deg); /* Putar panah saat aktif */
+        }
+
+        .accordion-content {
+            padding: 0 18px;
+            background-color: white;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+            border-left: 1px solid #ddd;
+            border-right: 1px solid #ddd;
+            border-bottom: 1px solid #ddd;
+            border-radius: 0 0 5px 5px;
+        }
+        .accordion-content p {
+            padding: 15px 0;
+        }
+
+        /* Tombol untuk Modal */
+        .modal-trigger {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.3s ease;
+            margin-top: 10px;
+        }
+        .modal-trigger:hover {
+            background: #218838;
+        }
+
+        /* Modal (Popup) */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.5);
+            animation: fadeIn 0.3s;
+        }
+
+        .modal-content {
+            background-color: #fefefe;
+            margin: 10% auto;
+            padding: 30px;
+            border: 1px solid #888;
+            width: 80%;
+            max-width: 700px;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+            position: relative;
+            animation: slideIn 0.4s;
+        }
+
+        .close-button {
+            color: #aaa;
+            position: absolute;
+            top: 10px;
+            right: 20px;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        /* Statistik Counter */
+        .stats-container {
+            display: flex;
+            justify-content: space-around;
+            text-align: center;
+            background: #fff;
+            padding: 40px 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            margin-top: 50px;
+        }
+        .stat-item {
+            flex-basis: 200px;
+        }
+        .stat-item i {
+            font-size: 3rem;
+            color: #007bff;
+        }
+        .counter {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #2c3e50;
+            margin: 10px 0;
+        }
+
+        /* Studi Kasus Section */
+        #studi-kasus {
+            background-color: #fff;
+        }
+        .case-study-container {
+            display: flex;
+            gap: 40px;
+            align-items: center;
+        }
+        .case-study-image {
+            flex: 1;
+        }
+        .case-study-image img {
+            width: 100%;
+            border-radius: 10px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+        .case-study-content {
+            flex: 1.2;
+        }
+
+        /* Tombol Back to Top */
+        #back-to-top-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            display: none; /* Sembunyi secara default */
+            background-color: #0056b3;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            font-size: 24px;
+            cursor: pointer;
+            z-index: 1001;
+            transition: opacity 0.3s, transform 0.3s;
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        #back-to-top-btn.show {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        @keyframes fadeIn { from {opacity: 0;} to {opacity: 1;} }
+        @keyframes slideIn { from {transform: translateY(-50px);} to {transform: translateY(0);} }
+
+        /* Media Query untuk Perangkat Seluler */
+        @media (max-width: 768px) {
+            h2 {
+                font-size: 2rem;
+            }
+            #hero h1 {
+                font-size: 2.5rem;
+            }
+            .main-nav ul {
+                flex-direction: column;
+                gap: 5px;
+                align-items: center;
+            }
+            .card {
+                flex-basis: 100%;
+            }
+            .modal-content {
+                width: 90%;
+                margin: 20% auto;
+            }
+            .stats-container {
+                flex-direction: column;
+                gap: 30px;
+            }
+            .case-study-container {
+                flex-direction: column;
+            }
+        }
+    </style>
+    <style>
+        /* ----------------------------------- */
+        /* Footer                              */
+        /* ----------------------------------- */
+        .site-footer {
+            background-color: #2c3e50; /* Warna sama dengan navigasi */
+            color: #bdc3c7;
+            text-align: center;
+            padding: 40px 20px;
+            margin-top: 40px; /* Jarak dari konten di atasnya */
+        }
+
+        .site-footer p {
+            margin: 0 0 20px 0;
+            font-size: 0.9rem;
+        }
+
+        .social-links a {
+            color: #ffffff;
+            margin: 0 15px;
+            font-size: 1.5rem;
+            transition: color 0.3s ease, transform 0.3s ease;
+        }
+
+        .social-links a:hover {
+            color: #007bff; /* Warna highlight saat disentuh kursor */
+            transform: translateY(-3px);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ELEMEN AUDIO (tidak akan terlihat di halaman) -->
+    <!-- Ganti "path/to/your/music.mp3" dengan link file musik Anda -->
+    <audio id="background-music" src="https://cdn.pixabay.com/download/audio/2022/11/21/audio_a2b2652a1b.mp3" loop></audio>
+    
+    <!-- Ganti "path/to/your/click-sound.wav" dengan link file efek suara Anda -->
+    <audio id="click-sound" src="https://cdn.pixabay.com/download/audio/2021/08/04/audio_bb630cc098.mp3"></audio>
+
+    <header class="main-nav">
+        <nav>
+            <ul>
+                <li><a href="#definisi">Definisi</a></li>
+                <li><a href="#penyebab">Penyebab</a></li>
+                <li><a href="#dampak">Dampak</a></li>
+                <li><a href="#solusi">Solusi</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <section id="hero">
+        <h1>Kemiskinan dan Kesenjangan Ekonomi</h1>
+        <p>Sebuah Analisis Mendalam Mengenai Akar Masalah, Dampak, dan Solusi</p>
+        <a href="#definisi" class="hero-btn">Mulai Jelajahi</a>
+    </section>
+
+    <main class="container">
+        
+        <section id="definisi">
+            <h2>Definisi</h2>
+            <p class="section-subtitle">Memahami konsep dasar adalah langkah pertama untuk menganalisis masalah sosial ekonomi yang kompleks ini. Kemiskinan bukan hanya soal kekurangan uang, tetapi juga soal martabat dan kesempatan.</p>
+            
+            <div class="card-container">
+                <div class="card">
+                    <i class="fa-solid fa-house-chimney-crack"></i>
+                    <div class="card-content">
+                        <h3>Kemiskinan Absolut</h3>
+                        <p>Kondisi di mana pendapatan seseorang tidak cukup untuk memenuhi kebutuhan dasar hidup seperti makanan, air bersih, sanitasi, kesehatan, tempat tinggal, dan pendidikan. Ini diukur menggunakan Garis Kemiskinan.</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <i class="fa-solid fa-users-line"></i>
+                    <div class="card-content">
+                        <h3>Kemiskinan Relatif</h3>
+                        <p>Kondisi di mana seseorang memiliki pendapatan di bawah standar hidup rata-rata di masyarakatnya. Meskipun kebutuhan dasar terpenuhi, mereka mungkin merasa terpinggirkan dan tidak dapat berpartisipasi penuh dalam kehidupan sosial.</p>
+                    </div>
+                </div>
+            </div>
+
+            <blockquote>
+                <p>Kesenjangan Ekonomi (Ketimpangan) adalah distribusi aset dan pendapatan yang tidak merata di antara individu atau kelompok dalam suatu masyarakat. Ini sering diukur dengan Koefisien Gini.</p>
+                <footer>— Indikator Ekonomi Makro</footer>
+            </blockquote>
+
+            <!-- Bagian Statistik Counter -->
+            <div class="stats-container">
+                <div class="stat-item">
+                    <i class="fa-solid fa-earth-asia"></i>
+                    <h3>Kemiskinan Ekstrem Global</h3>
+                    <div class="counter" data-target="680">0</div>
+                    <p>Juta Orang (Estimasi Bank Dunia)</p>
+                </div>
+                <div class="stat-item">
+                    <i class="fa-solid fa-flag"></i>
+                    <h3>Penduduk Miskin di Indonesia</h3>
+                    <div class="counter" data-target="26">0</div>
+                    <p>Juta Orang (Data BPS)</p>
+                </div>
+            </div>
+
+        </section>
+
+        <section id="penyebab">
+            <h2>Penyebab</h2>
+            <p class="section-subtitle">Penyebabnya bersifat multidimensional dan saling terkait, menciptakan sebuah siklus yang sulit diputus tanpa intervensi yang tepat.</p>
+            <div class="card-container">
+                <div class="card">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                    <div class="card-content">
+                        <h3>Pendidikan & Keterampilan Rendah</h3>
+                        <p>Keterbatasan akses terhadap pendidikan berkualitas menghambat pengembangan sumber daya manusia, membatasi peluang kerja formal, dan melanggengkan kemiskinan antargenerasi.</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <i class="fa-solid fa-landmark-flag"></i>
+                    <div class="card-content">
+                        <h3>Faktor Struktural & Kebijakan</h3>
+                        <p>Kebijakan ekonomi yang tidak berpihak pada kaum miskin, korupsi, serta kurangnya akses terhadap modal dan infrastruktur dasar (jalan, listrik) di daerah terpencil memperparah ketimpangan.</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <i class="fa-solid fa-scale-unbalanced-flip"></i>
+                    <div class="card-content">
+                        <h3>Ketidaksetaraan Peluang</h3>
+                        <p>Diskriminasi berdasarkan gender, etnis, atau disabilitas seringkali menutup akses terhadap pekerjaan, kredit, dan sumber daya lainnya, menciptakan kelompok yang secara sistematis tertinggal.</p>
+                    </div>
+                </div>
+                 <div class="card">
+                    <i class="fa-solid fa-person-rifle"></i>
+                    <div class="card-content">
+                        <h3>Konflik & Ketidakstabilan</h3>
+                        <p>Perang, konflik sosial, dan ketidakstabilan politik menghancurkan aset, mengganggu aktivitas ekonomi, dan menyebabkan pengungsian massal yang menjerumuskan jutaan orang ke dalam kemiskinan.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="dampak">
+            <h2>Dampak</h2>
+            <p class="section-subtitle">Kemiskinan dan kesenjangan tidak hanya berdampak pada ekonomi, tetapi juga merusak tatanan sosial, politik, dan potensi generasi masa depan.</p>
+            
+            <button class="accordion-title">
+                <span><i class="fa-solid fa-arrow-trend-down"></i>Dampak Ekonomi</span>
+            </button>
+            <div class="accordion-content">
+                <p>Kesenjangan yang tinggi dapat memperlambat pertumbuhan ekonomi. Permintaan agregat menjadi lemah karena kelompok berpenghasilan rendah memiliki daya beli yang terbatas, sementara potensi sumber daya manusia tidak termanfaatkan secara optimal.</p>
+            </div>
+
+            <button class="accordion-title">
+                <span><i class="fa-solid fa-users-slash"></i>Dampak Sosial</span>
+            </button>
+            <div class="accordion-content">
+                <p>Meningkatnya angka kriminalitas, konflik horizontal, dan erosi kepercayaan sosial (social trust). Kesenjangan yang tajam menciptakan kecemburuan sosial dan fragmentasi masyarakat, menghambat gotong royong dan solidaritas.</p>
+            </div>
+
+            <button class="accordion-title">
+                <span><i class="fa-solid fa-gavel"></i>Dampak Politik</span>
+            </button>
+            <div class="accordion-content">
+                <p>Ketimpangan yang ekstrem dapat memicu ketidakstabilan politik, populisme, dan polarisasi. Kelompok kaya dapat memiliki pengaruh yang tidak proporsional terhadap kebijakan (elite capture), sehingga demokrasi menjadi tidak sehat.</p>
+            </div>
+
+            <button class="accordion-title">
+                <span><i class="fa-solid fa-children"></i>Dampak Siklus Antargenerasi</span>
+            </button>
+            <div class="accordion-content">
+                <p>Anak-anak yang lahir dalam kemiskinan seringkali mengalami kekurangan gizi (stunting), yang menghambat perkembangan kognitif. Ditambah dengan akses pendidikan yang buruk, mereka kesulitan keluar dari lingkaran kemiskinan orang tua mereka.</p>
+            </div>
+        </section>
+
+        <section id="solusi">
+            <h2>Solusi</h2>
+            <p class="section-subtitle">Solusi yang efektif memerlukan pendekatan komprehensif yang menggabungkan perlindungan sosial, pemberdayaan ekonomi, dan investasi jangka panjang.</p>
+            <div class="card-container">
+                <div class="card">
+                    <i class="fa-solid fa-money-bill-transfer"></i>
+                    <div class="card-content">
+                        <h3>Perlindungan Sosial Adaptif</h3>
+                        <p>Program bantuan sosial seperti Bantuan Langsung Tunai (BLT) dan Program Keluarga Harapan (PKH) yang datanya terus diperbarui untuk memastikan bantuan sampai kepada yang benar-benar membutuhkan, terutama saat terjadi krisis.</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <i class="fa-solid fa-seedling"></i>
+                    <div class="card-content">
+                        <h3>Pemberdayaan Ekonomi Inklusif</h3>
+                        <p>Memberikan akses permodalan (kredit mikro), pelatihan keterampilan (upskilling & reskilling), dan pendampingan bagi UMKM agar dapat naik kelas dan menciptakan lapangan kerja baru di tingkat lokal.</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <i class="fa-solid fa-school-flag"></i>
+                    <div class="card-content">
+                        <h3>Investasi pada SDM</h3>
+                        <p>Meningkatkan kualitas dan aksesibilitas layanan pendidikan dan kesehatan secara merata. Ini adalah investasi paling fundamental untuk memutus siklus kemiskinan dan meningkatkan produktivitas nasional.</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <i class="fa-solid fa-chart-line"></i>
+                    <div class="card-content">
+                        <h3>Visualisasi Data Kesenjangan</h3>
+                        <p>Lihat perbandingan Koefisien Gini dalam bentuk grafik interaktif untuk mendapatkan perspektif global yang lebih jelas.</p>
+                        <button class="modal-trigger" data-modal-id="modal-gini">Lihat Grafik Statistik</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-content">
+            <p>&copy; 2024 Analisis Kemiskinan. Hak Cipta Dilindungi.</p>
+            <div class="social-links">
+                <a href="#" title="Facebook"><i class="fab fa-facebook-f"></i></a>
+                <a href="#" title="Twitter"><i class="fab fa-twitter"></i></a>
+                <a href="#" title="Instagram"><i class="fab fa-instagram"></i></a>
+                <a href="#" title="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+            </div>
+        </div>
+    </footer>
+
+    <div id="modal-gini" class="modal">
+        <div class="modal-content">
+            <span class="close-button">&times;</span>
+            <h3>Grafik Perbandingan Koefisien Gini (Estimasi)</h3>
+            <p>Koefisien Gini mengukur ketimpangan distribusi pendapatan (0 = setara, 1 = timpang). Arahkan kursor ke batang grafik untuk melihat nilai.</p>
+            <!-- Elemen Canvas untuk Chart.js -->
+            <canvas id="giniChart"></canvas>
+            <p style="margin-top: 15px;"><em>Sumber: Data kompilasi dari Bank Dunia & OECD.</em></p>
+        </div>
+    </div>
+
+    <!-- Tombol Kembali ke Atas -->
+    <button id="back-to-top-btn" title="Kembali ke atas"><i class="fa-solid fa-arrow-up"></i></button>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        
+        // FUNGSI EFEK SUARA
+        const clickSound = document.getElementById('click-sound');
+        const backgroundMusic = document.getElementById('background-music');
+        backgroundMusic.volume = 0.3; // Atur volume musik latar (0.0 - 1.0)
+
+        // FUNGSI ACCORDION
+        const accordions = document.querySelectorAll('.accordion-title');
+        accordions.forEach(acc => {
+            acc.addEventListener('click', function() {
+                this.classList.toggle('active');
+                const content = this.nextElementSibling;
+                if (content.style.maxHeight) {
+                    content.style.maxHeight = null;
+                } else {
+                    content.style.maxHeight = content.scrollHeight + "px";
+                }
+
+                // Mainkan efek suara klik
+                clickSound.currentTime = 0; // Reset suara agar bisa di-klik cepat
+                clickSound.play();
+            });
+        });
+
+        // FUNGSI ANIMASI SAAT SCROLL
+        const animatedElements = document.querySelectorAll('.card, h2');
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    // observer.unobserve(entry.target); // Hapus komentar jika ingin animasi hanya sekali
+                }
+            });
+        }, {
+            threshold: 0.1
+        });
+
+        animatedElements.forEach(el => {
+            observer.observe(el);
+        });
+
+        // FUNGSI MODAL (POPUP) & GRAFIK
+        const modalTriggers = document.querySelectorAll('.modal-trigger');
+        const closeButtons = document.querySelectorAll('.close-button');
+        const modals = document.querySelectorAll('.modal');
+        let giniChartInstance = null; // Variabel untuk menyimpan instance grafik
+
+        modalTriggers.forEach(trigger => {
+            trigger.addEventListener('click', function() {
+                const modalId = this.getAttribute('data-modal-id');
+                document.getElementById(modalId).style.display = 'block';
+                
+                // Buat grafik saat modal dibuka
+                if (modalId === 'modal-gini' && !giniChartInstance) {
+                    const ctx = document.getElementById('giniChart').getContext('2d');
+                    giniChartInstance = new Chart(ctx, {
+                        type: 'bar',
+                        data: {
+                            labels: ['Norwegia', 'Jerman', 'Indonesia', 'AS', 'Afrika Selatan'],
+                            datasets: [{
+                                label: 'Koefisien Gini',
+                                data: [0.27, 0.31, 0.38, 0.41, 0.63],
+                                backgroundColor: [
+                                    'rgba(54, 162, 235, 0.6)',
+                                    'rgba(75, 192, 192, 0.6)',
+                                    'rgba(255, 206, 86, 0.6)',
+                                    'rgba(255, 159, 64, 0.6)',
+                                    'rgba(255, 99, 132, 0.6)'
+                                ],
+                                borderColor: [
+                                    'rgba(54, 162, 235, 1)',
+                                    'rgba(75, 192, 192, 1)',
+                                    'rgba(255, 206, 86, 1)',
+                                    'rgba(255, 159, 64, 1)',
+                                    'rgba(255, 99, 132, 1)'
+                                ],
+                                borderWidth: 1
+                            }]
+                        },
+                        options: {
+                            indexAxis: 'y', // Membuat grafik menjadi horizontal bar
+                            scales: {
+                                x: {
+                                    beginAtZero: true,
+                                    max: 0.7
+                                }
+                            },
+                            plugins: {
+                                legend: {
+                                    display: false
+                                }
+                            }
+                        }
+                    });
+                }
+            });
+        });
+
+        closeButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                this.closest('.modal').style.display = 'none';
+            });
+        });
+
+        window.addEventListener('click', function(event) {
+            modals.forEach(modal => {
+                if (event.target == modal) {
+                    modal.style.display = 'none';
+                }
+            });
+        });
+
+        // FUNGSI TOMBOL KEMBALI KE ATAS
+        const backToTopBtn = document.getElementById('back-to-top-btn');
+
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 300) {
+                backToTopBtn.classList.add('show');
+            } else {
+                backToTopBtn.classList.remove('show');
+            }
+        });
+
+        backToTopBtn.addEventListener('click', () => {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        });
+
+        // FUNGSI COUNTER ANIMASI
+        const counters = document.querySelectorAll('.counter');
+        const speed = 200; // Semakin besar, semakin lambat
+
+        const animateCounter = (counter) => {
+            const target = +counter.getAttribute('data-target');
+            
+            const updateCount = () => {
+                const count = +counter.innerText;
+                const increment = target / speed;
+
+                if (count < target) {
+                    counter.innerText = Math.ceil(count + increment);
+                    setTimeout(updateCount, 10);
+                } else {
+                    counter.innerText = target;
+                }
+            };
+            updateCount();
+        };
+
+        const counterObserver = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    animateCounter(entry.target);
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.8 });
+
+        counters.forEach(counter => {
+            counterObserver.observe(counter);
+        });
+
+        // FUNGSI NAVIGASI AKTIF SAAT SCROLL
+        const sections = document.querySelectorAll('section[id]');
+        const navLinks = document.querySelectorAll('.main-nav a');
+
+        const sectionObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    navLinks.forEach(link => {
+                        link.classList.toggle('active', link.getAttribute('href').substring(1) === entry.target.id);
+                    });
+                }
+            });
+        }, { rootMargin: "-50% 0px -50% 0px" }); // Aktif saat section berada di tengah layar
+
+        sections.forEach(section => sectionObserver.observe(section));
+
+        // FUNGSI MEMUTAR MUSIK LATAR SETELAH INTERAKSI PENGGUNA
+        // Ini untuk mengatasi kebijakan browser yang memblokir autoplay
+        function playMusicOnFirstInteraction() {
+            backgroundMusic.play().catch(error => console.log("Autoplay dicegah oleh browser."));
+        }
+        window.addEventListener('click', playMusicOnFirstInteraction, { once: true });
+    });
+    </script>
+
+</body>
+</html>
